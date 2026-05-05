@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdel & Fadila — Tableau de bord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400;600&family=Cinzel+Decorative:wght@400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   RESET & VARIABLES
+───────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a96e;--gold2:#e8c07d;--gold3:#a07840;
+  --cream:#f5ead8;
+  --bg:#0d0600;--bg2:#1a0c02;--bg3:#231002;
+  --card:rgba(26,12,2,.84);
+  --bdr:rgba(201,169,110,.18);
+  --txt:#d4b896;--dim:rgba(212,184,150,.42);
+  --green:#4caf82;--yellow:#e8a632;--red:#e05555;--blue:#5b9bd5;
+  --sw:252px;--hh:64px;--r:14px;
+  --shadow:0 8px 32px rgba(0,0,0,.38);
+}
+[data-theme="light"]{
+  --bg:#f0e4ce;--bg2:#e8d8ba;--bg3:#deccaa;
+  --card:rgba(255,250,240,.92);
+  --bdr:rgba(160,120,64,.26);
+  --txt:#3d2c1a;--dim:rgba(80,55,25,.44);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Lato',sans-serif;background:var(--bg);color:var(--txt);display:flex;flex-direction:column}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(201,169,110,.22);border-radius:2px}
+
+/* ─────────────────────────────────────────────
+   FOND CINÉMATIQUE
+───────────────────────────────────────────── */
+.app-bg{
+  position:fixed;inset:0;z-index:0;
+  background:url('/images/couple.jpg') center/cover no-repeat;
+  filter:blur(8px) brightness(.1) saturate(.7);
+  transform:scale(1.05);
+}
+[data-theme="light"] .app-bg{filter:blur(8px) brightness(.6) saturate(.5)}
+.app-over{
+  position:fixed;inset:0;z-index:1;
+  background:radial-gradient(ellipse at 30% 50%,rgba(201,169,110,.04) 0%,transparent 60%);
+}
+
+/* ─────────────────────────────────────────────
+   LAYOUT
+───────────────────────────────────────────── */
+.app{position:relative;z-index:2;display:flex;height:100vh;overflow:hidden}
+
+/* ─────────────────────────────────────────────
+   SIDEBAR
+───────────────────────────────────────────── */
+.sidebar{
+  width:var(--sw);flex-shrink:0;display:flex;flex-direction:column;
+  background:rgba(13,6,0,.92);backdrop-filter:blur(20px);
+  border-right:1px solid var(--bdr);
+  transition:transform .3s ease;z-index:50;
+}
+[data-theme="light"] .sidebar{background:rgba(235,218,192,.96)}
+
+.sb-brand{padding:26px 20px 18px;border-bottom:1px solid var(--bdr);text-align:center}
+.sb-ring{font-size:26px;display:block;margin-bottom:9px;animation:sbFloat 4s ease-in-out infinite}
+@keyframes sbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.sb-names{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--gold2);letter-spacing:1px}
+.sb-amp{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:24px;color:var(--gold2)}
+.sb-date{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold3);margin-top:5px;display:block}
+
+.sb-nav{flex:1;overflow-y:auto;padding:12px 8px}
+.sb-sec{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);padding:14px 12px 4px}
+.sb-item{
+  display:flex;align-items:center;gap:11px;padding:10px 13px;
+  border-radius:10px;font-size:13px;color:var(--dim);
+  margin-bottom:2px;transition:all .2s;border:1px solid transparent;cursor:pointer;
+}
+.sb-item:hover{background:rgba(201,169,110,.07);color:var(--txt)}
+.sb-item.active{background:rgba(201,169,110,.13);color:var(--gold2);border-color:rgba(201,169,110,.18)}
+.sb-icon{font-size:16px;flex-shrink:0}
+.sb-badge{
+  margin-left:auto;background:var(--gold);color:var(--bg);
+  font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;min-width:20px;text-align:center;
+}
+
+.sb-foot{padding:12px 8px;border-top:1px solid var(--bdr)}
+.sb-logout{
+  width:100%;padding:10px;background:rgba(224,85,85,.1);
+  border:1px solid rgba(224,85,85,.22);border-radius:10px;
+  color:#e09090;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+}
+.sb-logout:hover{background:rgba(224,85,85,.2)}
+
+/* ─────────────────────────────────────────────
+   MAIN
+───────────────────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* header */
+.hdr{
+  height:var(--hh);flex-shrink:0;
+  background:rgba(13,6,0,.82);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 24px;gap:12px;
+}
+[data-theme="light"] .hdr{background:rgba(235,218,192,.92)}
+.hdr-left{flex:1;min-width:0}
+.hdr-title{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--gold2);letter-spacing:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-desc{font-size:11px;color:var(--dim);margin-top:2px}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.cd-pill{
+  background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.2);
+  border-radius:30px;padding:5px 13px;font-size:11.5px;color:var(--gold);
+  letter-spacing:.8px;white-space:nowrap;
+}
+.btn-ico{
+  width:34px;height:34px;border-radius:8px;border:1px solid var(--bdr);
+  background:transparent;color:var(--txt);font-size:14px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.btn-ico:hover{background:rgba(201,169,110,.09);color:var(--gold)}
+
+/* content */
+.content{flex:1;overflow-y:auto;padding:22px 24px}
+
+/* ─────────────────────────────────────────────
+   PANELS
+───────────────────────────────────────────── */
+.panel{display:none;animation:panelIn .3s ease}
+.panel.active{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─────────────────────────────────────────────
+   CARD
+───────────────────────────────────────────── */
+.card{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-hd{padding:16px 20px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
+.card-title{font-family:'Cinzel',serif;font-size:11px;font-weight:600;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase}
+.card-body{padding:18px 20px}
+
+/* ─────────────────────────────────────────────
+   STATS
+───────────────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.stat{
+  background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc,var(--gold))}
+.stat:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.stat-ico{font-size:24px;margin-bottom:8px;display:block}
+.stat-num{font-size:28px;font-weight:700;color:var(--gold2);line-height:1}
+.stat-lbl{font-size:10.5px;color:var(--dim);margin-top:4px;letter-spacing:.8px}
+
+/* ─────────────────────────────────────────────
+   GRID 2 COL
+───────────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g2f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:860px){.g2{grid-template-columns:1fr}}
+@media(max-width:640px){.g2f{grid-template-columns:1fr}}
+
+/* ─────────────────────────────────────────────
+   FORM
+───────────────────────────────────────────── */
+.fld{margin-bottom:14px}
+.flbl{display:block;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.fctl{
+  width:100%;padding:10px 12px;background:rgba(255,255,255,.045);
+  border:1px solid var(--bdr);border-radius:9px;color:var(--txt);font-size:13px;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+[data-theme="light"] .fctl{background:rgba(255,255,255,.55)}
+.fctl:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,110,.1)}
+.fctl::placeholder{color:var(--dim)}
+select.fctl option{background:var(--bg2)}
+textarea.fctl{resize:vertical;min-height:68px}
+
+/* ─────────────────────────────────────────────
+   BUTTONS
+───────────────────────────────────────────── */
+.btn{
+  padding:9px 17px;border-radius:9px;font-size:12px;font-weight:600;
+  letter-spacing:.6px;border:none;display:inline-flex;align-items:center;
+  gap:6px;transition:all .2s;white-space:nowrap;
+}
+.btn-gold{background:linear-gradient(135deg,var(--gold3),var(--gold));color:var(--bg)}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,169,110,.3)}
+.btn-out{background:transparent;border:1px solid var(--bdr);color:var(--txt)}
+.btn-out:hover{border-color:var(--gold);color:var(--gold)}
+.btn-red{background:rgba(224,85,85,.12);border:1px solid rgba(224,85,85,.28);color:#e09090}
+.btn-red:hover{background:rgba(224,85,85,.22)}
+.btn-grn{background:rgba(76,175,130,.12);border:1px solid rgba(76,175,130,.28);color:var(--green)}
+.btn-grn:hover{background:rgba(76,175,130,.22)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:7px}
+
+/* ─────────────────────────────────────────────
+   TABLE
+───────────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);padding:10px 12px;text-align:left;border-bottom:1px solid var(--bdr);font-weight:400}
+td{padding:11px 12px;font-size:12.5px;color:var(--txt);border-bottom:1px solid rgba(201,169,110,.05);transition:background .15s}
+tr:hover td{background:rgba(201,169,110,.04)}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;letter-spacing:.2px}
+.b-gold{background:rgba(201,169,110,.18);color:var(--gold);border:1px solid rgba(201,169,110,.28)}
+.b-grn{background:rgba(76,175,130,.14);color:var(--green);border:1px solid rgba(76,175,130,.22)}
+.b-ylw{background:rgba(232,166,50,.14);color:var(--yellow);border:1px solid rgba(232,166,50,.22)}
+.b-red{background:rgba(224,85,85,.12);color:var(--red);border:1px solid rgba(224,85,85,.2)}
+.b-blu{background:rgba(91,155,213,.13);color:var(--blue);border:1px solid rgba(91,155,213,.2)}
+
+/* ─────────────────────────────────────────────
+   SEARCH BAR
+───────────────────────────────────────────── */
+.sbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.sbar .fctl{flex:1;min-width:130px}
+
+/* ─────────────────────────────────────────────
+   PROGRESS
+───────────────────────────────────────────── */
+.prog{height:5px;background:rgba(201,169,110,.1);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;background:linear-gradient(to right,var(--gold3),var(--gold));border-radius:3px;transition:width .6s ease}
+
+/* ─────────────────────────────────────────────
+   MODAL
+───────────────────────────────────────────── */
+.modal-bg{
+  display:none;position:fixed;inset:0;z-index:300;
+  background:rgba(0,0,0,.8);backdrop-filter:blur(10px);
+  align-items:flex-start;justify-content:center;
+  padding:20px 14px;overflow-y:auto;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--bdr);border-radius:18px;
+  width:100%;max-width:600px;margin:auto;overflow:hidden;animation:panelIn .3s ease;
+}
+.modal-hd{padding:18px 24px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Cinzel',serif;font-size:12px;color:var(--gold2);letter-spacing:2.5px;text-transform:uppercase}
+.modal-x{background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;line-height:1;transition:color .2s}
+.modal-x:hover{color:var(--cream)}
+.modal-body{padding:20px 24px;max-height:68vh;overflow-y:auto}
+.modal-ft{padding:12px 24px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:9px}
+
+/* ─────────────────────────────────────────────
+   FLOOR PLAN
+───────────────────────────────────────────── */
+.floor-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.tbl-cell{
+  background:var(--card);border:1px solid var(--bdr);border-radius:10px;
+  padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.tbl-cell:hover{transform:scale(1.04);border-color:var(--gold)}
+.tbl-cell.tc-full{border-color:rgba(224,85,85,.36)}
+.tbl-cell.tc-half{border-color:rgba(232,166,50,.36)}
+.tbl-cell.tc-free{border-color:rgba(76,175,130,.28)}
+.tc-num{font-size:17px;font-weight:700;color:var(--gold)}
+.tc-info{font-size:9.5px;color:var(--dim);margin-top:2px}
+
+/* ─────────────────────────────────────────────
+   SCANNER
+───────────────────────────────────────────── */
+.scan-box{background:#000;border-radius:13px;overflow:hidden;aspect-ratio:1;max-width:300px;margin:0 auto;position:relative}
+.scan-box video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-frame{position:absolute;inset:16px;border:2px solid var(--gold);border-radius:6px;pointer-events:none}
+.scan-line{position:absolute;left:18px;right:18px;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);animation:scanM 2s linear infinite}
+@keyframes scanM{0%{top:18px}100%{top:calc(100% - 18px)}}
+.scan-result{display:none;margin-top:14px;background:rgba(201,169,110,.08);border:1px solid rgba(201,169,110,.24);border-radius:11px;padding:16px;text-align:center}
+.scan-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:var(--gold2)}
+.scan-info{font-size:12px;color:var(--dim);margin-top:3px}
+
+/* ─────────────────────────────────────────────
+   VOICE
+───────────────────────────────────────────── */
+.rec-btn{
+  width:84px;height:84px;border-radius:50%;
+  border:2px solid rgba(201,169,110,.3);background:rgba(201,169,110,.08);
+  font-size:32px;transition:all .3s;display:flex;align-items:center;justify-content:center;
+}
+.rec-btn.on{border-color:var(--red);background:rgba(224,85,85,.18);animation:recP 1.1s ease-in-out infinite}
+@keyframes recP{0%,100%{box-shadow:0 0 0 0 rgba(224,85,85,.4)}50%{box-shadow:0 0 0 16px rgba(224,85,85,0)}}
+.transcript{
+  background:rgba(255,255,255,.04);border:1px solid var(--bdr);
+  border-radius:10px;padding:12px;min-height:64px;font-size:13px;
+  color:var(--txt);margin-top:12px;outline:none;
+}
+
+/* ─────────────────────────────────────────────
+   ACTIVITY
+───────────────────────────────────────────── */
+.act-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(201,169,110,.06)}
+.act-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:4px}
+.act-txt{font-size:12.5px;color:var(--txt)}
+.act-time{font-size:10.5px;color:var(--dim);margin-top:1px}
+
+/* ─────────────────────────────────────────────
+   QR BOX
+───────────────────────────────────────────── */
+.qr-box{background:#fff;border-radius:9px;padding:9px;display:inline-block}
+.qr-box img{display:block}
+
+/* ─────────────────────────────────────────────
+   WHATSAPP PREVIEW
+───────────────────────────────────────────── */
+.wa-prev{
+  background:#e8f5e9;border:1px solid #c8e6c9;border-radius:10px;
+  padding:13px 15px;font-size:13px;color:#1a3c1a;line-height:1.7;white-space:pre-line;
+}
+
+/* ─────────────────────────────────────────────
+   TOASTS
+───────────────────────────────────────────── */
+.toasts{position:fixed;top:72px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast{
+  background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;
+  padding:11px 15px;min-width:230px;display:flex;align-items:center;gap:9px;
+  font-size:12.5px;animation:slideIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  transition:opacity .3s,transform .3s;
+}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.t-ok {border-color:rgba(76,175,130,.36)}
+.toast.t-err{border-color:rgba(224,85,85,.36)}
+.toast.t-inf{border-color:rgba(201,169,110,.36)}
+
+/* ─────────────────────────────────────────────
+   DOTS LOADER
+───────────────────────────────────────────── */
+.dots{display:inline-flex;gap:4px;align-items:center;height:16px}
+.dots span{width:4px;height:4px;border-radius:50%;background:currentColor;animation:dot .7s infinite alternate}
+.dots span:nth-child(2){animation-delay:.22s}
+.dots span:nth-child(3){animation-delay:.44s}
+@keyframes dot{to{transform:translateY(-4px)}}
+
+/* ─────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────── */
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;height:100%;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:14px}
+  .hdr{padding:0 14px}
+  .floor-grid{grid-template-columns:repeat(4,1fr)}
+  #menuBtn{display:flex!important}
+  .cd-pill{display:none}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .floor-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="app-bg"></div>
+<div class="app-over"></div>
+
+<div class="app">
+
+<!-- ══════════════════════ SIDEBAR ══════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <span class="sb-ring">💍</span>
+    <div class="sb-names">Abdel <span class="sb-amp">&</span> Fadila</div>
+    <span class="sb-date">11 · 07 · 2026</span>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-sec">Principal</div>
+    <div class="sb-item active" onclick="go('home')">
+      <span class="sb-icon">🏠</span> Vue d'ensemble
+    </div>
+
+    <div class="sb-sec">Invités</div>
+    <div class="sb-item" onclick="go('list')">
+      <span class="sb-icon">👥</span> Liste des invités
+      <span class="sb-badge" id="bTotal">0</span>
+    </div>
+    <div class="sb-item" onclick="go('add')">
+      <span class="sb-icon">➕</span> Ajouter un invité
+    </div>
+    <div class="sb-item" onclick="go('voice')">
+      <span class="sb-icon">🎙️</span> Saisie vocale
+    </div>
+
+    <div class="sb-sec">Événement</div>
+    <div class="sb-item" onclick="go('scan')">
+      <span class="sb-icon">📷</span> Scanner QR code
+    </div>
+    <div class="sb-item" onclick="go('tables')">
+      <span class="sb-icon">🪑</span> Plan de salle
+    </div>
+    <div class="sb-item" onclick="go('invites')">
+      <span class="sb-icon">✉️</span> Invitations
+    </div>
+
+    <div class="sb-sec">Config</div>
+    <div class="sb-item" onclick="go('settings')">
+      <span class="sb-icon">⚙️</span> Paramètres
+    </div>
+    <div class="sb-item" onclick="window.open('/guest-site/index.html','_blank')">
+      <span class="sb-icon">🌐</span> Site invités ↗
+    </div>
+  </nav>
+
+  <div class="sb-foot">
+    <button class="sb-logout" onclick="logout()">🚪 Déconnexion</button>
+  </div>
+</aside>
+
+<!-- ══════════════════════ MAIN ══════════════════════ -->
+<main class="main">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-title" id="hdrTitle">VUE D'ENSEMBLE</div>
+      <div class="hdr-desc"  id="hdrDesc">Mariage le 11 Juillet 2026</div>
+    </div>
+    <div class="hdr-right">
+      <div class="cd-pill" id="cdPill">⏳ …</div>
+      <button class="btn-ico" onclick="toggleTheme()" title="Thème">🌓</button>
+      <button class="btn-ico" onclick="refreshAll()" title="Actualiser">🔄</button>
+      <button class="btn-ico" id="menuBtn" onclick="toggleSidebar()" style="display:none">☰</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══════ HOME ══════ -->
+    <div class="panel active" id="p-home">
+      <div class="stats-row" id="statsRow"></div>
+
+      <div class="g2" style="margin-bottom:16px">
+        <!-- Graphique RSVP -->
+        <div class="card">
+          <div class="card-hd"><div class="card-title">📊 Statuts RSVP</div></div>
+          <div class="card-body" style="position:relative;height:210px">
+            <canvas id="rsvpChart"></canvas>
+          </div>
+        </div>
+        <!-- Activité -->
+        <div class="card">
+          <div class="card-hd"><div class="card-title">⚡ Activité récente</div></div>
+          <div class="card-body" id="activityBox" style="font-size:12.5px;color:var(--dim)">Chargement…</div>
+        </div>
+      </div>
+
+      <!-- Progression invitations -->
+      <div class="card">
+        <div class="card-hd"><div class="card-title">💌 Progression des invitations</div></div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+            <span>Invitations envoyées</span>
+            <span id="invPct" style="color:var(--gold)">0 %</span>
+          </div>
+          <div class="prog"><div class="prog-fill" id="invBar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ LIST ══════ -->
+    <div class="panel" id="p-list">
+      <div class="sbar">
+        <input class="fctl" type="text" id="srchQ" placeholder="🔍 Rechercher un invité…" oninput="renderList()">
+        <select class="fctl" id="srchRsvp" onchange="renderList()" style="max-width:155px">
+          <option value="">Tous statuts</option>
+          <option value="en_attente">En attente</option>
+          <option value="confirme">Confirmés</option>
+          <option value="decline">Déclinés</option>
+          <option value="arrive">Arrivés</option>
+        </select>
+        <select class="fctl" id="srchType" onchange="renderList()" style="max-width:165px">
+          <option value="">Tous types</option>
+          <option value="invite">Invités</option>
+          <option value="invite_honneur">Invités d'honneur</option>
+        </select>
+        <button class="btn btn-gold" onclick="go('add')">➕ Ajouter</button>
+        <button class="btn btn-out"  onclick="exportCSV()">⬇ CSV</button>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Nom</th><th>Statut</th><th>Table</th>
+              <th>RSVP</th><th>Invitation</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="listBody">
+              <tr><td colspan="6" style="text-align:center;padding:36px;color:var(--dim)">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ ADD ══════ -->
+    <div class="panel" id="p-add">
+      <div class="card" style="max-width:660px">
+        <div class="card-hd"><div class="card-title">✨ Nouvel invité</div></div>
+        <div class="card-body">
+          <form id="addForm">
+            <div class="g2f">
+              <div class="fld"><label class="flbl">Prénom</label><input class="fctl" type="text" name="prenom" placeholder="Marie"></div>
+              <div class="fld"><label class="flbl">Nom *</label><input class="fctl" type="text" name="nom" placeholder="DUPONT" required></div>
+              <div class="fld"><label class="flbl">Email</label><input class="fctl" type="email" name="email" placeholder="marie@email.com"></div>
+              <div class="fld"><label class="flbl">Téléphone</label><input class="fctl" type="text" name="telephone" placeholder="+237 6XX XXX XXX"></div>
+              <div class="fld"><label class="flbl">WhatsApp</label><input class="fctl" type="text" name="whatsapp" placeholder="+237 6XX XXX XXX"></div>
+              <div class="fld"><label class="flbl">Statut</label>
+                <select class="fctl" name="statut">
+                  <option value="invite">Invité</option>
+                  <option value="invite_honneur">Invité d'honneur</option>
+                </select>
+              </div>
+              <div class="fld"><label class="flbl">Table n°</label><input class="fctl" type="number" name="numero_table" min="1" max="50" placeholder="1"></div>
+              <div class="fld"><label class="flbl">Nb de places</label><input class="fctl" type="number" name="nombre_places" min="1" max="10" value="1"></div>
+            </div>
+            <div class="fld"><label class="flbl">Régime alimentaire</label><input class="fctl" type="text" name="regime_alimentaire" placeholder="Végétarien, halal, sans gluten…"></div>
+            <div class="fld"><label class="flbl">Notes</label><textarea class="fctl" name="notes" placeholder="Notes supplémentaires…"></textarea></div>
+            <p id="addErr" style="display:none;color:var(--red);font-size:12.5px;margin-bottom:10px"></p>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-gold">💌 Enregistrer &amp; envoyer invitation</button>
+              <button type="reset"  class="btn btn-out">🔄 Réinitialiser</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ VOICE ══════ -->
+    <div class="panel" id="p-voice">
+      <div class="card" style="max-width:560px">
+        <div class="card-hd"><div class="card-title">🎙️ Saisie vocale</div></div>
+        <div class="card-body">
+          <div style="text-align:center;padding:16px 0 8px">
+            <p style="font-size:13px;color:var(--dim);margin-bottom:18px">
+              Dictez les informations d'un invité.<br>
+              <em style="color:var(--gold)">Ex : "Marie Dupont, table 4, 06 12 34 56 78"</em>
+            </p>
+            <button class="rec-btn" id="recBtn" onclick="toggleRec()">🎤</button>
+            <p id="recStatus" style="margin-top:11px;font-size:12px;color:var(--dim)">Cliquez pour commencer</p>
+          </div>
+          <div class="transcript" id="transcript" contenteditable="true">
+            <span style="color:var(--dim);font-style:italic">La transcription apparaîtra ici…</span>
+          </div>
+          <div id="voiceZone" style="display:none;margin-top:14px">
+            <p style="font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:9px">Données détectées — corrigez si besoin</p>
+            <div id="voiceFields" class="g2f"></div>
+            <button class="btn btn-gold" style="margin-top:12px" onclick="saveVoice()">✅ Valider &amp; enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ SCAN ══════ -->
+    <div class="panel" id="p-scan">
+      <div class="g2">
+        <!-- Scanner caméra -->
+        <div class="card">
+          <div class="card-hd"><div class="card-title">📷 Scanner QR code</div></div>
+          <div class="card-body">
+            <div class="scan-box">
+              <video id="scanVid" autoplay playsinline></video>
+              <div class="scan-frame"></div>
+              <div class="scan-line"></div>
+            </div>
+            <div style="display:flex;gap:9px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+              <button class="btn btn-gold"  onclick="startScan()">▶ Démarrer</button>
+              <button class="btn btn-out"   onclick="stopScan()">⏹ Arrêter</button>
+            </div>
+            <div class="scan-result" id="scanResult">
+              <div class="scan-name" id="scanName"></div>
+              <div class="scan-info" id="scanInfo"></div>
+              <button class="btn btn-grn btn-sm" style="margin-top:11px" onclick="markArrived()">✅ Marquer arrivé</button>
+            </div>
+          </div>
+        </div>
+        <!-- Recherche manuelle -->
+        <div class="card">
+          <div class="card-hd"><div class="card-title">🔍 Recherche manuelle</div></div>
+          <div class="card-body">
+            <div class="fld">
+              <label class="flbl">Nom de l'invité</label>
+              <input class="fctl" type="text" id="manQ" placeholder="Tapez un nom…"
+                     onkeydown="if(event.key==='Enter')manualSearch()">
+            </div>
+            <button class="btn btn-gold" onclick="manualSearch()">Rechercher</button>
+            <div id="manRes" style="margin-top:13px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ TABLES ══════ -->
+    <div class="panel" id="p-tables">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">🪑 Plan de salle</div>
+          <div style="margin-left:auto;display:flex;gap:11px;font-size:11px">
+            <span style="color:var(--green)">● Libre</span>
+            <span style="color:var(--yellow)">● Partiel</span>
+            <span style="color:var(--red)">● Complet</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="floor-grid" id="floorGrid">
+            <span style="color:var(--dim);font-size:13px">Chargement…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ INVITES ══════ -->
+    <div class="panel" id="p-invites">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">✉️ Invitations</div>
+          <button class="btn btn-gold btn-sm" style="margin-left:auto" onclick="sendAllPending()">
+            📤 Envoyer aux non-invités
+          </button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Invité</th><th>Email</th><th>WhatsApp</th><th>Statut</th><th>Action</th></tr></thead>
+            <tbody id="invBody">
+              <tr><td colspan="5" style="text-align:center;padding:28px;color:var(--dim)">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ SETTINGS ══════ -->
+    <div class="panel" id="p-settings">
+      <div class="card" style="max-width:660px">
+        <div class="card-hd"><div class="card-title">⚙️ Paramètres</div></div>
+        <div class="card-body">
+          <form id="settForm">
+            <!-- Mariés -->
+            <p class="flbl" style="margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">👫 Mariés</p>
+            <div class="g2f">
+              <div class="fld"><label class="flbl">Prénom marié</label><input  class="fctl" type="text"  name="nom_marie"       id="s_nm"></div>
+              <div class="fld"><label class="flbl">Prénom mariée</label><input class="fctl" type="text"  name="nom_mariee"      id="s_nf"></div>
+              <div class="fld"><label class="flbl">Email marié</label><input   class="fctl" type="email" name="email_marie"     id="s_em"></div>
+              <div class="fld"><label class="flbl">Email mariée</label><input  class="fctl" type="email" name="email_mariee"    id="s_ef"></div>
+              <div class="fld"><label class="flbl">WhatsApp marié</label><input  class="fctl" type="text" name="whatsapp_marie"  id="s_wm" placeholder="+237…"></div>
+              <div class="fld"><label class="flbl">WhatsApp mariée</label><input class="fctl" type="text" name="whatsapp_mariee" id="s_wf" placeholder="+237…"></div>
+            </div>
+            <!-- Lieu -->
+            <p class="flbl" style="margin:18px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">📍 Lieu &amp; cérémonie</p>
+            <div class="fld"><label class="flbl">Lieu du mariage</label><input  class="fctl" type="text" name="lieu_mariage"     id="s_lieu" placeholder="Yaoundé, Cameroun"></div>
+            <div class="fld"><label class="flbl">Adresse complète</label><input class="fctl" type="text" name="adresse_mariage"  id="s_adr"  placeholder="Salle des fêtes…"></div>
+            <div class="fld"><label class="flbl">Message d'invitation personnalisé</label>
+              <textarea class="fctl" name="message_invitation" id="s_msg" rows="3" placeholder="Avec joie et amour, nous vous convions…"></textarea>
+            </div>
+            <!-- SMTP info -->
+            <p class="flbl" style="margin:18px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">📧 Email — SMTP</p>
+            <p style="font-size:12.5px;color:var(--dim);margin-bottom:16px;line-height:1.7">
+              Configurez dans le fichier <code style="color:var(--gold);font-size:11.5px">.env</code> :<br>
+              <code style="font-size:11px">SMTP_HOST · SMTP_PORT · SMTP_USER · SMTP_PASS · SITE_URL</code>
+            </p>
+            <!-- QR Codes -->
+            <p class="flbl" style="margin:18px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">📱 QR Codes des invités</p>
+            <p style="font-size:12.5px;color:var(--dim);margin-bottom:12px;line-height:1.7">
+              Si vous avez changé d'URL (ex: nouveau port, déploiement en ligne), régénérez les QR codes pour que les scans fonctionnent correctement.
+            </p>
+            <button type="button" class="btn btn-out" onclick="regenererQR()" id="btnRegenQR">🔄 Régénérer tous les QR codes</button>
+            <span id="regenStatus" style="font-size:12px;color:var(--dim);margin-left:12px;"></span>
+            <!-- Mot de passe -->
+            <p class="flbl" style="margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">🔐 Changer le mot de passe</p>
+            <div class="g2f">
+              <div class="fld"><label class="flbl">Nouveau mot de passe</label><input class="fctl" type="password" id="newPwd" placeholder="••••••••"></div>
+              <div class="fld"><label class="flbl">Confirmer</label><input class="fctl" type="password" id="confPwd" placeholder="••••••••"></div>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:6px">
+              <button type="submit" class="btn btn-gold">💾 Sauvegarder</button>
+              <button type="button" class="btn btn-out"  onclick="changePwd()">🔑 Changer le mot de passe</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<!-- MODAL : Détail invité -->
+<div class="modal-bg" id="mGuest">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title" id="mGuestTitle">Invité</span>
+      <button class="modal-x" onclick="closeM('mGuest')">✕</button>
+    </div>
+    <div class="modal-body" id="mGuestBody"></div>
+    <div class="modal-ft">
+      <button class="btn btn-out" onclick="closeM('mGuest')">Fermer</button>
+      <button class="btn btn-gold" id="mGuestSave">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : WhatsApp -->
+<div class="modal-bg" id="mWA">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title">📱 Envoyer via WhatsApp</span>
+      <button class="modal-x" onclick="closeM('mWA')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--dim);margin-bottom:10px">Message qui sera envoyé :</p>
+      <div class="wa-prev" id="waPrev"></div>
+      <div style="text-align:center;margin-top:16px">
+        <div class="qr-box" id="waQr" style="display:none"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-out" onclick="closeM('mWA')">Fermer</button>
+      <a class="btn btn-gold" id="waBtn" href="#" target="_blank" onclick="closeM('mWA')">📱 Ouvrir WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : QR affiché seul -->
+<div class="modal-bg" id="mQR">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-hd">
+      <span class="modal-title" id="mQRTitle">QR Code</span>
+      <button class="modal-x" onclick="closeM('mQR')">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center">
+      <div class="qr-box" id="mQRImg" style="margin:0 auto 14px"></div>
+      <div id="mQRInfo" style="font-size:12.5px;color:var(--dim)"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-out" onclick="closeM('mQR')">Fermer</button>
+      <button class="btn btn-gold" onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- jsQR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let guests   = [];
+let scanStr  = null, scanTmr = null, scUUID = null;
+let isRec    = false, recog  = null, vParsed = null;
+let rChart   = null;
+const WEDDING = new Date('2026-07-11T10:00:00');
+
+/* ═══════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', async () => {
+  applyTheme(localStorage.getItem('theme') || 'dark');
+  tickCd(); setInterval(tickCd, 30000);
+  checkMobile(); window.addEventListener('resize', checkMobile);
+  await loadGuests();
+  await loadStats();
+  await loadSettings();
+});
+
+/* ═══════════════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════════════ */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('theme', t);
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+function checkMobile() {
+  document.getElementById('menuBtn').style.display =
+    window.innerWidth < 768 ? 'flex' : 'none';
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+/* ═══════════════════════════════════════════════════
+   COUNTDOWN
+═══════════════════════════════════════════════════ */
+function tickCd() {
+  const diff = WEDDING - new Date();
+  if (diff <= 0) { document.getElementById('cdPill').textContent = '🎉 Jour J !'; return; }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  document.getElementById('cdPill').textContent = `⏳ J-${d}j ${h}h`;
+}
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION PANELS
+═══════════════════════════════════════════════════ */
+const PAGES = {
+  home:     ['VUE D\'ENSEMBLE',     'Suivi en temps réel'],
+  list:     ['LISTE DES INVITÉS',   'Gérez vos invités'],
+  add:      ['NOUVEL INVITÉ',       'Enregistrer un invité'],
+  voice:    ['SAISIE VOCALE',       'Dictez les informations'],
+  scan:     ['SCANNER QR CODE',     'Contrôle d\'accès'],
+  tables:   ['PLAN DE SALLE',       'Disposition des tables'],
+  invites:  ['INVITATIONS',         'Gérer les envois'],
+  settings: ['PARAMÈTRES',          'Configuration du mariage'],
+};
+
+function go(name) {
+  // panels
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + name).classList.add('active');
+  // sidebar items
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  document.querySelectorAll(`.sb-item[onclick*="'${name}'"]`).forEach(i => i.classList.add('active'));
+  // header
+  const m = PAGES[name];
+  if (m) {
+    document.getElementById('hdrTitle').textContent = m[0];
+    document.getElementById('hdrDesc').textContent  = m[1];
+  }
+  // lazy loads
+  if (name === 'list')    renderList();
+  if (name === 'tables')  loadTables();
+  if (name === 'invites') renderInvitations();
+  if (name !== 'scan')    stopScan();
+  // close sidebar on mobile
+  if (window.innerWidth < 768)
+    document.getElementById('sidebar').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════════════
+   API HELPER
+═══════════════════════════════════════════════════ */
+async function api(url, method = 'GET', body = null) {
+  const opts = { method, headers: {} };
+  if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(r.statusText);
+  return r.json();
+}
+
+/* ═══════════════════════════════════════════════════
+   STATS & CHART
+═══════════════════════════════════════════════════ */
+async function loadStats() {
+  const s = await api('/api/stats');
+
+  const defs = [
+    { ico:'👥', num:s.total,       lbl:'Total invités',      c:'var(--gold)'  },
+    { ico:'✅', num:s.confirmed,   lbl:'Confirmés',          c:'var(--green)' },
+    { ico:'⏳', num:s.pending,     lbl:'En attente',         c:'var(--yellow)'},
+    { ico:'❌', num:s.declined||0, lbl:'Déclinés',           c:'var(--red)'   },
+    { ico:'⭐', num:s.honorGuests, lbl:'Invités d\'honneur', c:'var(--blue)'  },
+    { ico:'📅', num:s.daysLeft,    lbl:'Jours restants',     c:'var(--gold2)' },
+  ];
+
+  document.getElementById('statsRow').innerHTML = defs.map(d =>
+    `<div class="stat" style="--sc:${d.c}">
+       <span class="stat-ico">${d.ico}</span>
+       <div class="stat-num">${d.num}</div>
+       <div class="stat-lbl">${d.lbl}</div>
+     </div>`
+  ).join('');
+
+  document.getElementById('bTotal').textContent = s.total;
+
+  const pct = s.total > 0 ? Math.round((s.inviteSent || 0) / s.total * 100) : 0;
+  document.getElementById('invPct').textContent = pct + ' %';
+  document.getElementById('invBar').style.width = pct + '%';
+
+  drawChart(s);
+  renderActivity();
+}
+
+function drawChart(s) {
+  const cv = document.getElementById('rsvpChart');
+  if (!cv) return;
+  if (rChart) rChart.destroy();
+  rChart = new Chart(cv, {
+    type: 'doughnut',
+    data: {
+      labels: ['Confirmés', 'En attente', 'Déclinés'],
+      datasets: [{
+        data: [s.confirmed || 0, s.pending || 0, s.declined || 0],
+        backgroundColor: ['rgba(76,175,130,.75)', 'rgba(232,166,50,.75)', 'rgba(224,85,85,.75)'],
+        borderColor: 'transparent', borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '64%',
+      plugins: { legend: { labels: { color: '#d4b896', font: { size: 11 } } } }
+    }
+  });
+}
+
+function renderActivity() {
+  const box = document.getElementById('activityBox');
+  if (!guests.length) { box.textContent = 'Aucune activité.'; return; }
+  box.innerHTML = guests.slice(0, 6).map(g =>
+    `<div class="act-item">
+       <div class="act-dot"></div>
+       <div>
+         <div class="act-txt">Invité enregistré : <strong>${g.prenom||''} ${g.nom}</strong></div>
+         <div class="act-time">${new Date(g.created_at).toLocaleDateString('fr-FR')}</div>
+       </div>
+     </div>`
+  ).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   GUESTS
+═══════════════════════════════════════════════════ */
+async function loadGuests() {
+  guests = await api('/api/guests');
+}
+
+function rsvpBadge(s) {
+  const m = {
+    confirme:  '<span class="badge b-grn">✅ Confirmé</span>',
+    en_attente:'<span class="badge b-ylw">⏳ Attente</span>',
+    decline:   '<span class="badge b-red">❌ Décliné</span>',
+    arrive:    '<span class="badge b-blu">🎉 Arrivé</span>',
+  };
+  return m[s] || `<span class="badge b-ylw">${s}</span>`;
+}
+
+function renderList() {
+  const q    = (document.getElementById('srchQ')?.value    || '').toLowerCase();
+  const rsvp = document.getElementById('srchRsvp')?.value || '';
+  const type = document.getElementById('srchType')?.value || '';
+
+  const rows = guests.filter(g => {
+    const n = `${g.prenom||''} ${g.nom}`.toLowerCase();
+    return (!q    || n.includes(q) || (g.email||'').toLowerCase().includes(q))
+        && (!rsvp || g.rsvp_status === rsvp)
+        && (!type || g.statut      === type);
+  });
+
+  const tbody = document.getElementById('listBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--dim)">Aucun résultat</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(g => `
+    <tr>
+      <td>
+        <div style="font-weight:600">${g.prenom ? g.prenom+' ':'' }${g.nom}</div>
+        <div style="font-size:10.5px;color:var(--dim)">${g.email || g.telephone || '—'}</div>
+      </td>
+      <td>${g.statut === 'invite_honneur'
+            ? '<span class="badge b-gold">⭐ Honneur</span>'
+            : '<span class="badge b-blu">👤 Invité</span>'}</td>
+      <td>${g.numero_table
+            ? `<strong style="color:var(--gold)">T${g.numero_table}</strong>`
+            : '<span style="color:var(--dim)">—</span>'}</td>
+      <td>${rsvpBadge(g.rsvp_status)}</td>
+      <td>${(g.invitation_envoyee || g.invitation_email_envoyee)
+            ? '<span class="badge b-grn">✅ Envoyée</span>'
+            : '<span class="badge b-ylw">⏳ Non envoyée</span>'}</td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn btn-out btn-sm" onclick="openDetail(${g.id})">✏️</button>
+          <button class="btn btn-out btn-sm" onclick="openQRModal(${g.id})">QR</button>
+          ${g.whatsapp ? `<button class="btn btn-grn btn-sm" onclick="resend(${g.id})">📱</button>` : ''}
+          <button class="btn btn-red btn-sm" onclick="delGuest(${g.id})">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+/* ADD */
+document.getElementById('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const errEl = document.getElementById('addErr');
+  errEl.style.display = 'none';
+  const body = Object.fromEntries(new FormData(e.target).entries());
+
+  let r;
+  try { r = await api('/api/guests', 'POST', body); }
+  catch { toast('Erreur réseau', 'err'); return; }
+
+  if (!r.success) {
+    errEl.textContent  = r.message || 'Erreur inconnue.';
+    errEl.style.display = 'block';
+    return;
+  }
+  await loadGuests();
+  await loadStats();
+  e.target.reset();
+
+  if (r.whatsapp_link) openWAModal(r.whatsapp_link, r.guest);
+  else toast(`${body.prenom||''} ${body.nom} ajouté 🎉`, 'ok');
+  go('list');
+});
+
+/* DETAIL */
+function openDetail(id) {
+  const g = guests.find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('mGuestTitle').textContent = `${g.prenom||''} ${g.nom}`;
+  document.getElementById('mGuestBody').innerHTML = `
+    <form id="editForm">
+      <div class="g2f">
+        <div class="fld"><label class="flbl">Prénom</label><input class="fctl" name="prenom"    value="${g.prenom||''}"></div>
+        <div class="fld"><label class="flbl">Nom</label><input   class="fctl" name="nom"       value="${g.nom}" required></div>
+        <div class="fld"><label class="flbl">Email</label><input  class="fctl" type="email" name="email"     value="${g.email||''}"></div>
+        <div class="fld"><label class="flbl">Téléphone</label><input class="fctl" name="telephone" value="${g.telephone||''}"></div>
+        <div class="fld"><label class="flbl">WhatsApp</label><input  class="fctl" name="whatsapp"  value="${g.whatsapp||''}"></div>
+        <div class="fld"><label class="flbl">Table n°</label><input  class="fctl" type="number" name="numero_table" value="${g.numero_table||''}"></div>
+        <div class="fld"><label class="flbl">Statut</label>
+          <select class="fctl" name="statut">
+            <option value="invite"         ${g.statut==='invite'         ?'selected':''}>Invité</option>
+            <option value="invite_honneur" ${g.statut==='invite_honneur' ?'selected':''}>Invité d'honneur</option>
+          </select>
+        </div>
+        <div class="fld"><label class="flbl">RSVP</label>
+          <select class="fctl" name="rsvp_status">
+            <option value="en_attente" ${g.rsvp_status==='en_attente'?'selected':''}>En attente</option>
+            <option value="confirme"   ${g.rsvp_status==='confirme'  ?'selected':''}>Confirmé</option>
+            <option value="decline"    ${g.rsvp_status==='decline'   ?'selected':''}>Décliné</option>
+            <option value="arrive"     ${g.rsvp_status==='arrive'    ?'selected':''}>Arrivé</option>
+          </select>
+        </div>
+      </div>
+      <div class="fld"><label class="flbl">Notes</label><textarea class="fctl" name="notes">${g.notes||''}</textarea></div>
+    </form>
+    <div style="text-align:center;margin-top:14px">
+      <div class="qr-box" style="margin:0 auto">
+        <img src="${g.qr_code}" width="120" height="120" alt="QR">
+      </div>
+      <p style="font-size:10px;color:var(--dim);margin-top:6px">${g.uuid}</p>
+    </div>`;
+  document.getElementById('mGuestSave').style.display = '';
+  document.getElementById('mGuestSave').onclick = async () => {
+    const body = Object.fromEntries(new FormData(document.getElementById('editForm')).entries());
+    await api(`/api/guests/${id}`, 'PUT', body);
+    await loadGuests();
+    closeM('mGuest');
+    toast('Invité mis à jour ✅', 'ok');
+    renderList();
+  };
+  openM('mGuest');
+}
+
+/* QR MODAL */
+function openQRModal(id) {
+  const g = guests.find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('mQRTitle').textContent = `QR — ${g.prenom||''} ${g.nom}`;
+  document.getElementById('mQRImg').innerHTML =
+    `<img src="${g.qr_code}" width="200" height="200" alt="QR Code">`;
+  document.getElementById('mQRInfo').innerHTML =
+    `<strong style="color:var(--txt)">${g.prenom||''} ${g.nom}</strong><br>
+     Table ${g.numero_table||'—'} · ${g.statut==='invite_honneur'?'Invité d\'honneur':'Invité'}`;
+  openM('mQR');
+}
+
+/* DELETE */
+async function delGuest(id) {
+  if (!confirm('Supprimer cet invité ?')) return;
+  await api(`/api/guests/${id}`, 'DELETE');
+  guests = guests.filter(g => g.id !== id);
+  await loadStats();
+  renderList();
+  toast('Invité supprimé', 'inf');
+}
+
+/* RESEND */
+async function resend(id) {
+  const r = await api(`/api/guests/${id}/resend`, 'POST');
+  const g = guests.find(x => x.id === id);
+  if (r.whatsapp_link && g) openWAModal(r.whatsapp_link, g);
+  else toast('Aucun numéro WhatsApp enregistré', 'inf');
+}
+
+/* WA MODAL */
+function openWAModal(link, g) {
+  const text = decodeURIComponent((link.split('text=')[1] || '').replace(/\+/g,' '));
+  document.getElementById('waPrev').textContent = text;
+  const qrEl = document.getElementById('waQr');
+  if (g && g.qr_code) {
+    qrEl.style.display = 'inline-block';
+    qrEl.innerHTML = `<img src="${g.qr_code}" width="120" height="120">`;
+  } else {
+    qrEl.style.display = 'none';
+  }
+  document.getElementById('waBtn').href = link;
+  openM('mWA');
+}
+
+/* EXPORT CSV */
+function exportCSV() {
+  const rows = [['Prénom','Nom','Email','Téléphone','WhatsApp','Statut','Table','RSVP','Invitation envoyée']];
+  guests.forEach(g => rows.push([
+    g.prenom||'', g.nom, g.email||'', g.telephone||'', g.whatsapp||'',
+    g.statut, g.numero_table||'', g.rsvp_status,
+    (g.invitation_envoyee||g.invitation_email_envoyee)?'Oui':'Non'
+  ]));
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a   = document.createElement('a');
+  a.href    = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+  a.download = 'invites-abdel-fadila.csv';
+  a.click();
+}
+
+/* ═══════════════════════════════════════════════════
+   VOICE
+═══════════════════════════════════════════════════ */
+function toggleRec() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) { toast('Reconnaissance vocale non disponible dans ce navigateur', 'err'); return; }
+
+  if (isRec) { recog && recog.stop(); return; }
+
+  recog = new SpeechRec();
+  recog.lang = 'fr-FR';
+  recog.continuous = true;
+  recog.interimResults = true;
+
+  recog.onstart = () => {
+    isRec = true;
+    document.getElementById('recBtn').classList.add('on');
+    document.getElementById('recStatus').textContent = '🔴 Enregistrement en cours…';
+    document.getElementById('transcript').textContent = '';
+  };
+
+  recog.onresult = e => {
+    let t = '';
+    for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+    document.getElementById('transcript').textContent = t;
+    parseVoice(t);
+  };
+
+  recog.onerror = e => {
+    toast('Erreur micro : ' + e.error, 'err');
+    isRec = false;
+    document.getElementById('recBtn').classList.remove('on');
+  };
+
+  recog.onend = () => {
+    isRec = false;
+    document.getElementById('recBtn').classList.remove('on');
+    document.getElementById('recStatus').textContent = 'Terminé — corrigez si besoin puis validez';
+  };
+
+  recog.start();
+}
+
+function parseVoice(text) {
+  const g = { prenom:'', nom:'', telephone:'', numero_table:'' };
+
+  const tbl = text.match(/table\s*(\d+)/i);
+  if (tbl) g.numero_table = tbl[1];
+
+  const phone = text.match(/(\+?[\d][\d\s\-]{7,14}\d)/);
+  if (phone) { g.telephone = phone[1].replace(/\s/g,''); g.whatsapp = g.telephone; }
+
+  const clean  = text.replace(/table\s*\d+/gi,'').replace(phone?.[1]||'','').trim();
+  const words  = clean.split(/\s+/).filter(w => w.length > 1 && /^[A-ZÀ-Ÿa-zà-ÿ\-]+$/i.test(w));
+  if (words.length >= 2) { g.prenom = words[0]; g.nom = words[1].toUpperCase(); }
+  else if (words.length === 1) g.nom = words[0].toUpperCase();
+
+  vParsed = g;
+  document.getElementById('voiceZone').style.display = 'block';
+  document.getElementById('voiceFields').innerHTML =
+    [['Prénom','prenom'],['Nom','nom'],['Téléphone','telephone'],['Table n°','numero_table']].map(([lbl,k]) =>
+      `<div class="fld">
+         <label class="flbl">${lbl}</label>
+         <input class="fctl" value="${g[k]}" oninput="vParsed['${k}']=this.value">
+       </div>`
+    ).join('');
+}
+
+async function saveVoice() {
+  if (!vParsed?.nom) { toast('Le nom est requis', 'err'); return; }
+  const r = await api('/api/guests', 'POST', vParsed);
+  if (!r.success) { toast('Erreur : ' + (r.message||''), 'err'); return; }
+  await loadGuests();
+  await loadStats();
+  toast(`${vParsed.prenom||''} ${vParsed.nom} enregistré 🎙️`, 'ok');
+  document.getElementById('transcript').innerHTML =
+    '<span style="color:var(--dim);font-style:italic">Prêt pour le prochain…</span>';
+  document.getElementById('voiceZone').style.display = 'none';
+  vParsed = null;
+  if (r.whatsapp_link) openWAModal(r.whatsapp_link, r.guest);
+}
+
+/* ═══════════════════════════════════════════════════
+   QR SCANNER
+═══════════════════════════════════════════════════ */
+async function startScan() {
+  stopScan();
+  try {
+    scanStr = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const vid = document.getElementById('scanVid');
+    vid.srcObject = scanStr;
+    await vid.play();
+    const cv = document.createElement('canvas');
+    scanTmr = setInterval(() => {
+      if (vid.readyState !== vid.HAVE_ENOUGH_DATA) return;
+      cv.width = vid.videoWidth; cv.height = vid.videoHeight;
+      cv.getContext('2d').drawImage(vid, 0, 0);
+      const img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+      const qr  = jsQR(img.data, img.width, img.height);
+      if (qr) {
+        const m = qr.data.match(/\/guest\/([0-9a-f\-]{36})/i);
+        if (m) { clearInterval(scanTmr); scanTmr = null; handleScan(m[1]); }
+      }
+    }, 200);
+  } catch(e) { toast('Caméra indisponible : ' + e.message, 'err'); }
+}
+
+function stopScan() {
+  if (scanStr) { scanStr.getTracks().forEach(t => t.stop()); scanStr = null; }
+  if (scanTmr) { clearInterval(scanTmr); scanTmr = null; }
+}
+
+async function handleScan(uuid) {
+  scUUID = uuid;
+  let r;
+  try { r = await api(`/api/scan/${uuid}`); } catch { toast('Erreur réseau', 'err'); return; }
+  const el = document.getElementById('scanResult');
+  if (r.found) {
+    const g = r.guest;
+    document.getElementById('scanName').textContent = `${g.prenom||''} ${g.nom}`;
+    document.getElementById('scanInfo').innerHTML =
+      `Table <strong>${g.numero_table||'N/A'}</strong> &nbsp;·&nbsp; ${rsvpBadge(g.rsvp_status)}`;
+    el.style.display = 'block';
+    toast(`Trouvé : ${g.nom}`, 'ok');
+  } else {
+    el.style.display = 'none';
+    toast('Invité introuvable dans la base', 'err');
+    setTimeout(startScan, 1500);
+  }
+}
+
+async function markArrived() {
+  if (!scUUID) return;
+  await api(`/api/scan/${scUUID}/arrive`, 'POST');
+  await loadGuests();
+  await loadStats();
+  document.getElementById('scanResult').style.display = 'none';
+  scUUID = null;
+  toast('Arrivée enregistrée ✅', 'ok');
+  setTimeout(startScan, 1000);
+}
+
+async function manualSearch() {
+  const nom = document.getElementById('manQ').value.trim();
+  if (!nom) return;
+  let r;
+  try { r = await api('/api/rsvp/search', 'POST', { nom }); } catch { toast('Erreur réseau', 'err'); return; }
+  const el = document.getElementById('manRes');
+  if (!r.found || !r.guests?.length) {
+    el.innerHTML = '<p style="color:var(--dim);font-size:12.5px">Aucun résultat.</p>'; return;
+  }
+  el.innerHTML = r.guests.map(g =>
+    `<div style="background:rgba(201,169,110,.07);border:1px solid var(--bdr);border-radius:10px;padding:13px;margin-bottom:8px;text-align:center">
+       <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:var(--gold2)">${g.prenom||''} ${g.nom}</div>
+       <div style="font-size:11.5px;color:var(--dim);margin:3px 0 10px">Table ${g.numero_table||'—'}</div>
+       <button class="btn btn-grn btn-sm" onclick="markByUUID('${g.uuid}')">✅ Marquer arrivé</button>
+     </div>`
+  ).join('');
+}
+
+async function markByUUID(uuid) {
+  await api(`/api/scan/${uuid}/arrive`, 'POST');
+  await loadGuests();
+  await loadStats();
+  document.getElementById('manRes').innerHTML =
+    '<p style="color:var(--green);font-size:13px">✅ Arrivée enregistrée !</p>';
+  toast('Arrivée enregistrée ✅', 'ok');
+}
+
+/* ═══════════════════════════════════════════════════
+   TABLES
+═══════════════════════════════════════════════════ */
+async function loadTables() {
+  let tables;
+  try { tables = await api('/api/tables'); } catch { toast('Erreur chargement tables', 'err'); return; }
+  document.getElementById('floorGrid').innerHTML = tables.map(t => {
+    const used = Number(t.places_prises || 0);
+    const cap  = Number(t.capacite)    || 8;
+    const pct  = cap > 0 ? used / cap : 0;
+    const cls  = pct >= 1 ? 'tc-full' : pct >= .5 ? 'tc-half' : 'tc-free';
+    return `<div class="tbl-cell ${cls}" onclick="tableClick(${t.numero})" title="Table ${t.numero} — ${used}/${cap} places">
+      <div class="tc-num">${t.numero}</div>
+      <div class="tc-info">${used}/${cap}</div>
+      <div class="prog" style="margin-top:5px">
+        <div class="prog-fill" style="width:${Math.round(pct*100)}%"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function tableClick(num) {
+  const list = guests.filter(g => g.numero_table == num);
+  if (!list.length) { toast(`Table ${num} : aucun invité assigné`, 'inf'); return; }
+  toast(`Table ${num} : ${list.map(g => (g.prenom||'')+' '+g.nom).join(', ')}`, 'inf');
+}
+
+/* ═══════════════════════════════════════════════════
+   INVITATIONS
+═══════════════════════════════════════════════════ */
+function renderInvitations() {
+  const tbody = document.getElementById('invBody');
+  if (!guests.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--dim)">Aucun invité enregistré</td></tr>';
+    return;
+  }
+  tbody.innerHTML = guests.map(g =>
+    `<tr>
+       <td><strong>${g.prenom||''} ${g.nom}</strong></td>
+       <td style="font-size:11.5px">${g.email || '<span style="color:var(--dim)">—</span>'}</td>
+       <td style="font-size:11.5px">${g.whatsapp || '<span style="color:var(--dim)">—</span>'}</td>
+       <td>${(g.invitation_envoyee||g.invitation_email_envoyee)
+             ? '<span class="badge b-grn">✅ Envoyée</span>'
+             : '<span class="badge b-ylw">⏳ Non envoyée</span>'}</td>
+       <td>
+         ${g.whatsapp
+           ? `<button class="btn btn-grn btn-sm" onclick="resend(${g.id})">📱 WhatsApp</button>`
+           : '<span style="color:var(--dim);font-size:11px">Pas de WA</span>'}
+       </td>
+     </tr>`
+  ).join('');
+}
+
+async function sendAllPending() {
+  const pending = guests.filter(g => !g.invitation_envoyee && !g.invitation_email_envoyee && g.whatsapp);
+  if (!pending.length) { toast('Tous les invités ont déjà reçu une invitation', 'inf'); return; }
+  toast(`Traitement de ${pending.length} invitation(s)…`, 'inf');
+  for (const g of pending) await api(`/api/guests/${g.id}/resend`, 'POST');
+  await loadGuests();
+  renderInvitations();
+  toast('Invitations traitées 📱', 'ok');
+}
+
+/* ═══════════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════════ */
+async function loadSettings() {
+  let c;
+  try { c = await api('/api/couple'); } catch { return; }
+  const map = {
+    nom_marie:'s_nm', nom_mariee:'s_nf',
+    email_marie:'s_em', email_mariee:'s_ef',
+    whatsapp_marie:'s_wm', whatsapp_mariee:'s_wf',
+    lieu_mariage:'s_lieu', adresse_mariage:'s_adr', message_invitation:'s_msg',
+  };
+  Object.entries(map).forEach(([k,id]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = c[k] || '';
+  });
+}
+
+document.getElementById('settForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    await api('/api/couple', 'PUT', body);
+    toast('Paramètres sauvegardés ✅', 'ok');
+  } catch { toast('Erreur lors de la sauvegarde', 'err'); }
+});
+
+async function changePwd() {
+  const np = document.getElementById('newPwd').value;
+  const cp = document.getElementById('confPwd').value;
+  if (!np) { toast('Saisissez un nouveau mot de passe', 'err'); return; }
+  if (np !== cp) { toast('Les mots de passe ne correspondent pas', 'err'); return; }
+  try {
+    const r = await api('/api/auth/change-password', 'POST', { password: np });
+    if (r.success) {
+      document.getElementById('newPwd').value  = '';
+      document.getElementById('confPwd').value = '';
+      toast('Mot de passe mis à jour 🔑', 'ok');
+    } else toast(r.message || 'Erreur', 'err');
+  } catch { toast('Erreur réseau', 'err'); }
+}
+
+async function regenererQR() {
+  const btn = document.getElementById('btnRegenQR');
+  const status = document.getElementById('regenStatus');
+  btn.disabled = true;
+  btn.textContent = '⏳ Régénération en cours…';
+  status.textContent = '';
+  try {
+    const r = await api('/api/regenerate-qr', 'POST');
+    if (r.success) {
+      toast(`✅ ${r.count} QR code(s) régénéré(s) avec l'URL : ${r.siteUrl}`, 'ok');
+      status.textContent = `✅ ${r.count} QR codes mis à jour (${r.siteUrl})`;
+      await loadGuests(); // Refresh guest list
+    } else {
+      toast('Erreur : ' + (r.message || 'Inconnue'), 'err');
+      status.textContent = '❌ Erreur : ' + r.message;
+    }
+  } catch(e) {
+    toast('Erreur réseau : ' + e.message, 'err');
+    status.textContent = '❌ ' + e.message;
+  }
+  btn.disabled = false;
+  btn.textContent = '🔄 Régénérer tous les QR codes';
+}
+
+/* ═══════════════════════════════════════════════════
+   MODAL HELPERS
+═══════════════════════════════════════════════════ */
+function openM(id) { document.getElementById(id).classList.add('open'); }
+function closeM(id) {
+  document.getElementById(id).classList.remove('open');
+  // reset save button visibility
+  const s = document.getElementById('mGuestSave');
+  if (s) s.style.display = '';
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+function toast(msg, type = 'inf') {
+  const icons = { ok:'✅', err:'❌', inf:'💡' };
+  const el = document.createElement('div');
+  el.className = `toast t-${type}`;
+  el.innerHTML = `<span style="font-size:17px">${icons[type]||'💡'}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => {
+    el.style.opacity   = '0';
+    el.style.transform = 'translateX(110%)';
+    setTimeout(() => el.remove(), 320);
+  }, 3500);
+}
+
+/* ═══════════════════════════════════════════════════
+   MISC
+═══════════════════════════════════════════════════ */
+async function refreshAll() {
+  await loadGuests();
+  await loadStats();
+  const active = document.querySelector('.panel.active');
+  if (active?.id === 'p-list')   renderList();
+  if (active?.id === 'p-invites') renderInvitations();
+  toast('Données actualisées 🔄', 'inf');
+}
+
+function logout() {
+  if (confirm('Se déconnecter ?')) window.location.href = '/api/auth/logout';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+db/wedding.db
+.env
+*.log
+.DS_Store

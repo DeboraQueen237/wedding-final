@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="theme-color" content="#0E0700"/>
+<title>Contrôle entrée — Mariage Abdel & Fadila</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:#0E0700;color:#FAF6EE;-webkit-font-smoothing:antialiased}
+  #loading{position:fixed;inset:0;background:#0E0700;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .5s}
+  .ld-ring{width:48px;height:48px;border:3px solid rgba(201,168,76,.15);border-top-color:#c9a84c;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:1rem}
+  .ld-txt{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(201,168,76,.6)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #result{display:none;min-height:100vh}
+  .status-bar{padding:1rem 1.2rem .9rem;display:flex;align-items:center;gap:.7rem;font-size:.8rem;font-weight:600;letter-spacing:.05em}
+  .status-bar.ok  {background:#1a3d2a;border-bottom:3px solid #4caf82;color:#7dd5a0}
+  .status-bar.warn{background:#3d2e0a;border-bottom:3px solid #c9a84c;color:#e8d197}
+  .status-bar.err {background:#3d1a1a;border-bottom:3px solid #e07070;color:#f0a0a0}
+  .status-bar.gone{background:#1a1a3d;border-bottom:3px solid #7070e0;color:#a0a0f0}
+  .s-icon{font-size:1.4rem;line-height:1}
+  .s-text{flex:1}
+  .s-badge{font-size:.62rem;padding:.2rem .6rem;border-radius:20px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+  .badge-ok  {background:rgba(76,175,130,.2);border:1px solid rgba(76,175,130,.4);color:#7dd5a0}
+  .badge-warn{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.35);color:#e8d197}
+  .badge-err {background:rgba(224,112,112,.15);border:1px solid rgba(224,112,112,.3);color:#f0a0a0}
+  .badge-gone{background:rgba(112,112,224,.15);border:1px solid rgba(112,112,224,.3);color:#a0a0f0}
+  .guest-card{background:linear-gradient(160deg,#1a0a02 0%,#160800 100%);border-bottom:1px solid rgba(201,168,76,.12)}
+  .name-section{padding:1.5rem 1.2rem 1rem;border-bottom:1px solid rgba(201,168,76,.1)}
+  .name-label{font-size:.52rem;letter-spacing:.5em;text-transform:uppercase;color:rgba(201,168,76,.45);margin-bottom:.4rem}
+  .guest-name{font-size:2rem;font-weight:700;color:#FAF6EE;line-height:1.1}
+  .guest-sub{font-size:.72rem;color:rgba(201,168,76,.45);margin-top:.3rem;font-family:monospace;letter-spacing:.05em}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr}
+  .info-cell{padding:1rem 1.2rem;border-right:1px solid rgba(201,168,76,.08);border-bottom:1px solid rgba(201,168,76,.08)}
+  .info-cell:nth-child(2n){border-right:none}
+  .info-cell.full{grid-column:1/-1;border-right:none}
+  .ic-label{font-size:.48rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(201,168,76,.4);margin-bottom:.3rem}
+  .ic-value{font-size:1.05rem;font-weight:600;color:#FAF6EE;line-height:1.2}
+  .ic-value.big {font-size:1.9rem;color:#c9a84c;font-weight:800}
+  .ic-value.ok  {color:#7dd5a0}
+  .ic-value.warn{color:#e8d197}
+  .ic-value.err {color:#f0a0a0}
+  .ic-value.gone{color:#a0a0f0}
+  .actions{padding:1.2rem;display:flex;flex-direction:column;gap:.7rem}
+  .btn{width:100%;padding:1rem;border:none;border-radius:6px;font-size:.85rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;transition:transform .1s;-webkit-tap-highlight-color:transparent}
+  .btn-arrive {background:linear-gradient(135deg,#2d7a52,#4caf82);color:#fff}
+  .btn-already{background:#1a3d2a;color:#7dd5a0;border:1.5px solid rgba(76,175,130,.3);cursor:default}
+  .btn-back   {background:transparent;color:rgba(201,168,76,.6);border:1.5px solid rgba(201,168,76,.2);font-size:.7rem}
+  .btn:active:not(.btn-already){transform:scale(.97)}
+  .sep{height:1px;background:linear-gradient(to right,transparent,rgba(201,168,76,.2),transparent);margin:0 1.2rem}
+  .page-footer{padding:1rem 1.2rem;text-align:center;font-size:.58rem;color:rgba(201,168,76,.2);letter-spacing:.15em;text-transform:uppercase}
+  #notFound{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:2rem;text-align:center}
+  .nf-icon{font-size:3.5rem;margin-bottom:1rem}
+  .nf-title{font-size:1.3rem;font-weight:700;color:#f0a0a0;margin-bottom:.6rem}
+  .nf-sub{font-size:.82rem;color:rgba(255,200,200,.45);max-width:280px;line-height:1.7}
+  #toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#1a3d2a;border:1.5px solid rgba(76,175,130,.4);color:#7dd5a0;padding:.8rem 1.5rem;font-size:.78rem;font-weight:600;border-radius:4px;opacity:0;transition:opacity .3s;white-space:nowrap;z-index:9999}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="ld-ring"></div>
+  <div class="ld-txt">Verification...</div>
+</div>
+
+<div id="notFound" style="display:none;flex-direction:column">
+  <div class="nf-icon">❌</div>
+  <div class="nf-title">QR Code invalide</div>
+  <div class="nf-sub">Ce billet n'existe pas dans la base de données.</div>
+  <button class="btn btn-back" onclick="history.back()" style="margin-top:2rem;width:auto;padding:.8rem 1.5rem;">Retour</button>
+</div>
+
+<div id="result">
+  <div class="status-bar" id="statusBar">
+    <div class="s-icon" id="statusIcon"></div>
+    <div class="s-text" id="statusText"></div>
+    <div class="s-badge" id="statusBadge"></div>
+  </div>
+  <div class="guest-card">
+    <div class="name-section">
+      <div class="name-label">Invite(e)</div>
+      <div class="guest-name" id="guestName">—</div>
+      <div class="guest-sub" id="guestSub">—</div>
+    </div>
+    <div class="info-grid">
+      <div class="info-cell">
+        <div class="ic-label">Table N°</div>
+        <div class="ic-value big" id="guestTable">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="ic-label">Places</div>
+        <div class="ic-value big" id="guestPlaces">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="ic-label">RSVP</div>
+        <div class="ic-value" id="guestRSVP">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="ic-label">Statut</div>
+        <div class="ic-value" id="guestStatut">—</div>
+      </div>
+      <div class="info-cell full" id="regimeCell" style="display:none">
+        <div class="ic-label">Regime alimentaire</div>
+        <div class="ic-value" id="guestRegime">—</div>
+      </div>
+      <div class="info-cell full">
+        <div class="ic-label">Code billet</div>
+        <div class="ic-value" id="guestCode" style="font-family:monospace;font-size:.9rem;letter-spacing:.15em;color:rgba(201,168,76,.7)">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="actions">
+    <button class="btn btn-arrive" id="btnArrive" onclick="marquerArrive()">
+      <span>✅</span><span>Marquer comme arrive(e)</span>
+    </button>
+    <button class="btn btn-back" onclick="history.back()">← Scanner un autre billet</button>
+  </div>
+  <div class="page-footer">Mariage · Abdel &amp; Fadila · 11 Juillet 2026</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  var parts   = window.location.pathname.split('/');
+  var scanIdx = parts.indexOf('scan');
+  var UUID    = (scanIdx !== -1 && parts[scanIdx+1]) ? parts[scanIdx+1] : null;
+
+  var RSVP = {
+    'confirme'  : {label:'Confirme',    cls:'ok',   icon:'✅'},
+    'arrive'    : {label:'Arrive',       cls:'gone', icon:'🎉'},
+    'decline'   : {label:'Absent',       cls:'err',  icon:'❌'},
+    'en_attente': {label:'En attente',   cls:'warn', icon:'⏳'}
+  };
+
+  function init() {
+    if (!UUID) { showNotFound(); return; }
+    fetch('/api/scan/' + UUID)
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if (!data.found) { showNotFound(); return; }
+        renderGuest(data.guest);
+      })
+      .catch(function(){ showNotFound(); });
+  }
+
+  function renderGuest(g) {
+    var prenom  = g.prenom || '';
+    var nom     = (g.nom || '').toUpperCase();
+    var name    = (prenom + ' ' + nom).trim();
+    var rsvp    = g.rsvp_status || 'en_attente';
+    var ri      = RSVP[rsvp] || {label:rsvp, cls:'warn', icon:'❓'};
+    var code    = g.uuid ? g.uuid.substring(0,8).toUpperCase() : '—';
+
+    document.getElementById('guestName').textContent   = name || '—';
+    document.getElementById('guestSub').textContent    = 'Code: ' + code + '   UUID: ' + (g.uuid||'').substring(0,12) + '...';
+    document.getElementById('guestTable').textContent  = g.numero_table || '—';
+    document.getElementById('guestPlaces').textContent = g.nombre_places || '1';
+    document.getElementById('guestCode').textContent   = code;
+
+    var rsvpEl = document.getElementById('guestRSVP');
+    rsvpEl.textContent = ri.icon + ' ' + ri.label;
+    rsvpEl.className   = 'ic-value ' + ri.cls;
+
+    var statutMap = {'confirme':'Confirme','en_attente':'En attente','annule':'Annule'};
+    document.getElementById('guestStatut').textContent = statutMap[g.statut] || (g.statut || '—');
+
+    if (g.regime_alimentaire) {
+      document.getElementById('guestRegime').textContent = g.regime_alimentaire;
+      document.getElementById('regimeCell').style.display = 'block';
+    }
+
+    var bar   = document.getElementById('statusBar');
+    var icon  = document.getElementById('statusIcon');
+    var text  = document.getElementById('statusText');
+    var badge = document.getElementById('statusBadge');
+    var btn   = document.getElementById('btnArrive');
+
+    if (rsvp === 'arrive') {
+      bar.className='status-bar gone'; icon.textContent='🔵';
+      text.textContent='Deja enregistre a l\'entree';
+      badge.textContent='DEJA ARRIVE'; badge.className='s-badge badge-gone';
+      btn.className='btn btn-already';
+      btn.innerHTML='<span>🎉</span><span>Deja marque arrive</span>';
+      btn.onclick=null;
+    } else if (rsvp === 'confirme') {
+      bar.className='status-bar ok'; icon.textContent='✅';
+      text.textContent='Invitation valide — Acces autorise';
+      badge.textContent='VALIDE'; badge.className='s-badge badge-ok';
+    } else if (rsvp === 'decline') {
+      bar.className='status-bar err'; icon.textContent='⛔';
+      text.textContent='Invite(e) a decline l\'invitation';
+      badge.textContent='ABSENT'; badge.className='s-badge badge-err';
+    } else {
+      bar.className='status-bar warn'; icon.textContent='⚠️';
+      text.textContent='RSVP non confirme — Verifier';
+      badge.textContent='A VERIFIER'; badge.className='s-badge badge-warn';
+    }
+
+    document.getElementById('loading').style.opacity = '0';
+    setTimeout(function(){
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('result').style.display  = 'block';
+    }, 400);
+  }
+
+  function showNotFound() {
+    document.getElementById('loading').style.display  = 'none';
+    document.getElementById('notFound').style.display = 'flex';
+  }
+
+  function marquerArrive() {
+    var btn = document.getElementById('btnArrive');
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳</span><span>Enregistrement...</span>';
+    fetch('/api/scan/' + UUID + '/arrive', {method:'POST'})
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if (data.success) {
+          var bar   = document.getElementById('statusBar');
+          var icon  = document.getElementById('statusIcon');
+          var text  = document.getElementById('statusText');
+          var badge = document.getElementById('statusBadge');
+          var rsvp  = document.getElementById('guestRSVP');
+          bar.className='status-bar gone'; icon.textContent='🎉';
+          text.textContent='Arrivee enregistree !';
+          badge.textContent='ARRIVE'; badge.className='s-badge badge-gone';
+          rsvp.textContent='🎉 Arrive'; rsvp.className='ic-value gone';
+          btn.className='btn btn-already';
+          btn.innerHTML='<span>🎉</span><span>Arrivee enregistree</span>';
+          btn.onclick=null; btn.disabled=false;
+          showToast('Arrivee enregistree avec succes !');
+        } else {
+          btn.disabled=false;
+          btn.innerHTML='<span>✅</span><span>Marquer comme arrive(e)</span>';
+          showToast('Erreur — Reessayez');
+        }
+      })
+      .catch(function(){
+        btn.disabled=false;
+        btn.innerHTML='<span>✅</span><span>Marquer comme arrive(e)</span>';
+        showToast('Erreur reseau — Reessayez');
+      });
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 3500);
+  }
+
+  init();
+</script>
+</body>
+</html>
